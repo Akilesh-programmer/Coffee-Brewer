@@ -5,6 +5,6 @@
   "buildCommand": "echo static site",
   "outputDirectory": "src/main/resources/static",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://night-shift-coffee.onrender.com/api/:path*" }
+    { "source": "/api/:path*", "destination": "https://coffee-brewer.onrender.com/api/:path*" }
   ]
 }
