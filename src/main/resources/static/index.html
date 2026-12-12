@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<title>Night Shift · AI Coffee Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="logo" aria-hidden="true"><span></span></span>
+      <span class="brand-text">night<b>shift</b><small>AI coffee lab</small></span>
+    </a>
+    <div class="model-box">
+      <span class="status" id="status" data-state="loading"></span>
+      <label for="modelSelect" class="sr-only">Model</label>
+      <select id="modelSelect" disabled><option>Loading models…</option></select>
+      <button id="refreshModels" class="icon-btn" title="Refresh models" aria-label="Refresh models">⟳</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel controls" aria-label="Your order">
+      <div class="intro">
+        <p class="kicker mono">// order ticket</p>
+        <h1>Tell the machine<br>how you <span class="hl">feel</span>.</h1>
+        <p class="lede">Pick a mood and a temperature. An AI barista invents a drink just for you.</p>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span class="num mono">01</span><h2>Mood</h2></div>
+        <div class="mood-grid" id="moodGrid" role="radiogroup" aria-label="Mood"></div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span class="num mono">02</span><h2>Temperature</h2></div>
+        <div class="segmented" id="temperatureOptions" role="radiogroup" aria-label="Temperature"></div>
+      </div>
+
+      <button class="brew" id="brew">
+        <span class="brew-label">Brew it</span>
+        <span class="brew-summary mono" id="summary"></span>
+      </button>
+    </section>
+
+    <section class="panel output" aria-live="polite">
+      <div class="output-head">
+        <span class="mono tag" id="outputTag">idle</span>
+        <button class="ghost" id="copy" hidden>Copy recipe</button>
+      </div>
+
+      <div class="empty" id="empty">
+        <div class="orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3>Nothing brewing yet</h3>
+        <p>Your recipe will appear here.</p>
+      </div>
+
+      <div class="loading" id="loading" hidden>
+        <div class="bar w80"></div><div class="bar w60"></div><div class="bar w90"></div><div class="bar w40"></div><div class="bar w70"></div>
+        <p class="mono">generating…</p>
+      </div>
+
+      <article class="recipe" id="recipe" hidden></article>
+    </section>
+  </main>
+
+  <footer class="foot mono">brewed by AI · powered by Groq</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/js/renderer.bundle.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

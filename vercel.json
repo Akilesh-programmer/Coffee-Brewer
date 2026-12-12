@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo skip",
+  "buildCommand": "echo static site",
+  "outputDirectory": "src/main/resources/static",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://night-shift-coffee.onrender.com/api/:path*" }
+  ]
+}

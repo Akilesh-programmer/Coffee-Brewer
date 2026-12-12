@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: night-shift-coffee
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/coffee/options
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false          # Render asks you for the value; it is never stored in the repo
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
