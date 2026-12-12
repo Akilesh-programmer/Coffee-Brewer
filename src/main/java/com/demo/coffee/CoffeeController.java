@@ -4,7 +4,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,10 +22,7 @@ public class CoffeeController {
         String temperature = request.temperature().strip();
         if (MOODS.stream().noneMatch(mood::equalsIgnoreCase)) throw new IllegalArgumentException("Choose one of the available moods.");
         if (!List.of("hot", "cold", "any").contains(temperature.toLowerCase())) throw new IllegalArgumentException("Choose Hot, Cold, or Any.");
-        ChatClient.ChatClientRequestSpec prompt = chatClient.prompt();
-        if (request.model() != null && !request.model().isBlank())
-            prompt = prompt.options(OpenAiChatOptions.builder().model(request.model().strip()));
-        String answer = prompt
+        String answer = chatClient.prompt()
             .system("""
                 You are Coffee Barista, a funny, creative Bengaluru coffee expert.
                 Recommend exactly one distinctive coffee drink matching the customer's mood and temperature preference.
@@ -42,11 +38,28 @@ public class CoffeeController {
     }
 
     public record Options(List<String> moods, List<String> temperatures) {}
-    public record CoffeeRequest(@NotBlank String mood, @NotBlank String temperature, String model) {}
+    public record CoffeeRequest(@NotBlank String mood, @NotBlank String temperature) {}
     public record Recommendation(String recommendation, String mood, String temperature) {}
     @ExceptionHandler(IllegalArgumentException.class) @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse invalid(IllegalArgumentException exception) { return new ErrorResponse(exception.getMessage()); }
-    @ExceptionHandler(Exception.class) @ResponseStatus(HttpStatus.BAD_GATEWAY)
-    public ErrorResponse modelFailure(Exception exception) { exception.printStackTrace(); return new ErrorResponse("The barista could not respond. Check that GROQ_API_KEY is set and try again."); }
+    @ExceptionHandler(Exception.class)
+    public org.springframework.http.ResponseEntity<ErrorResponse> modelFailure(Exception exception) {
+        exception.printStackTrace();
+        StringBuilder all = new StringBuilder();
+        for (Throwable t = exception; t != null; t = t.getCause()) all.append(t.getClass().getSimpleName()).append(": ").append(t.getMessage()).append(' ');
+        String detail = all.toString().toLowerCase();
+        if (detail.contains("429") || detail.contains("rate limit") || detail.contains("rate_limit"))
+            return org.springframework.http.ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new ErrorResponse("Groq's free rate limit was reached. Please wait about a minute and try again."));
+        if (detail.contains("401") || detail.contains("invalid api key") || detail.contains("invalid_api_key"))
+            return org.springframework.http.ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(new ErrorResponse("Groq rejected the API key. Check GROQ_API_KEY in your environment settings."));
+        Throwable root = exception;
+        while (root.getCause() != null) root = root.getCause();
+        String reason = root.getMessage() == null ? root.getClass().getSimpleName() : root.getMessage();
+        if (reason.length() > 200) reason = reason.substring(0, 200) + "…";
+        return org.springframework.http.ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+            .body(new ErrorResponse("The barista could not respond: " + reason));
+    }
     public record ErrorResponse(String error) {}
 }

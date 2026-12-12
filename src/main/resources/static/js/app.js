@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const MOOD_EMOJI = { sleepy: '😴', happy: '😄', stressed: '😵‍💫', energetic: '⚡', focused: '🎯', cozy: '🧣', adventurous: '🧭' };
 const TEMP_EMOJI = { hot: '🔥', cold: '🧊', any: '🎲' };
-const state = { moods: [], temperatures: [], mood: null, temperature: null, model: null, busy: false, lastText: '' };
+const state = { moods: [], temperatures: [], mood: null, temperature: null, busy: false, lastText: '' };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -39,19 +39,9 @@ function renderOptions() {
   $('summary').textContent = state.mood ? `${state.mood.toLowerCase()} · ${state.temperature.toLowerCase()}` : '';
 }
 
-function renderModels(models, preferred) {
-  const sel = $('modelSelect');
-  if (!models.length) {
-    sel.innerHTML = '<option>No models available</option>';
-    sel.disabled = true;
-    state.model = null;
-    $('status').dataset.state = 'offline';
-    return;
-  }
-  if (!models.includes(state.model)) state.model = models.includes(preferred) ? preferred : models[0];
-  sel.innerHTML = models.map(m => `<option value="${esc(m)}" ${m === state.model ? 'selected' : ''}>${esc(m)}</option>`).join('');
-  sel.disabled = false;
-  $('status').dataset.state = 'online';
+function setStatus(online) {
+  $('status').dataset.state = online ? 'online' : 'offline';
+  $('statusText').textContent = online ? 'Barista online' : 'Barista offline';
 }
 
 async function loadOptions() {
@@ -62,20 +52,8 @@ async function loadOptions() {
     state.mood ??= state.moods[0];
     state.temperature ??= state.temperatures[0];
     renderOptions();
-  } catch (e) { toast(e.message); }
-}
-
-async function loadModels() {
-  $('status').dataset.state = 'loading';
-  try {
-    const m = await request('/api/models');
-    renderModels(m.models || [], m.selected);
-  } catch (e) {
-    $('modelSelect').innerHTML = '<option>AI service unavailable</option>';
-    $('modelSelect').disabled = true;
-    $('status').dataset.state = 'offline';
-    toast(e.message);
-  }
+    setStatus(true);
+  } catch (e) { setStatus(false); toast(e.message); }
 }
 
 $('moodGrid').onclick = e => {
@@ -86,8 +64,6 @@ $('temperatureOptions').onclick = e => {
   const b = e.target.closest('[data-temp]');
   if (b) { state.temperature = b.dataset.temp; renderOptions(); }
 };
-$('modelSelect').onchange = e => { state.model = e.target.value; };
-$('refreshModels').onclick = loadModels;
 
 $('brew').onclick = async () => {
   if (state.busy || !state.mood) return;
@@ -98,7 +74,7 @@ $('brew').onclick = async () => {
   try {
     const result = await request('/api/coffee/recommend', {
       method: 'POST',
-      body: JSON.stringify({ mood: state.mood, temperature: state.temperature, model: state.model })
+      body: JSON.stringify({ mood: state.mood, temperature: state.temperature })
     });
     state.lastText = result.recommendation;
     $('recipe').innerHTML = window.renderChatMarkdown ? window.renderChatMarkdown(result.recommendation) : esc(result.recommendation);
@@ -120,4 +96,3 @@ $('copy').onclick = async () => {
 };
 
 loadOptions();
-loadModels();

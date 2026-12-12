@@ -16,7 +16,7 @@ Spring Boot 4 + Spring AI, using Groq's hosted models.
 | Variable | Default | Purpose |
 |---|---|---|
 | `GROQ_API_KEY` | (required) | Groq API key |
-| `GROQ_MODEL` | `openai/gpt-oss-120b` | Default model (users can switch in the UI) |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Model used for every recipe |
 | `PORT` | `8081` | HTTP port (Render sets this automatically) |
 
 Never commit the API key. `.env.local` is git-ignored.
